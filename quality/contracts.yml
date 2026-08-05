@@ -1,0 +1,91 @@
+# FreshCast data contracts.
+#
+# One block per source feed. The forecast gate validates every run against
+# exactly this. Change the data's shape upstream without changing this file
+# and the gate fails the run -- on purpose.
+
+version: 1
+
+# Global thresholds for the trust verdict.
+verdict:
+  # A slice's trust score is the mean of its check scores (ok=1.0/warn=0.5/fail=0.0).
+  quarantine_below: 0.75   # score < this -> quarantine the slice
+  warn_below: 1.0          # score < this (but >= quarantine) -> ship, flagged
+  # CI fails if the share of quarantined slices exceeds this on a clean run.
+  max_quarantine_share_clean: 0.02
+
+feeds:
+  transactions:
+    required_columns:
+      event_id: string
+      store_id: int64
+      sku: string
+      ts: "datetime64[ns]"
+      units: int64
+      unit_price: float64
+      promo_flag: int64
+    non_null: [store_id, sku, ts, units]
+    # Freshness + volume gate the forecast on the demand-driving feeds.
+    gate_freshness: true
+    gate_volume: true
+    freshness_sla_hours: 6
+    # Expected per-store daily row count band, learned from trailing history.
+    volume:
+      min_ratio: 0.4    # today's count vs trailing median, per store
+      max_ratio: 2.5
+    # Distribution drift on these features (PSI).
+    drift_features: [units, promo_flag]
+    psi_warn: 0.10
+    psi_fail: 0.25
+
+  inventory:
+    required_columns:
+      store_id: int64
+      sku: string
+      ts: "datetime64[ns]"
+      on_hand: int64
+    non_null: [store_id, sku, ts, on_hand]
+    gate_freshness: true
+    gate_volume: true
+    freshness_sla_hours: 24
+    volume:
+      min_ratio: 0.5
+      max_ratio: 2.0
+    drift_features: [on_hand]
+    psi_warn: 0.10
+    psi_fail: 0.25
+
+  deliveries:
+    required_columns:
+      store_id: int64
+      sku: string
+      ts: "datetime64[ns]"
+      qty_received: int64
+    non_null: [store_id, sku, ts, qty_received]
+    gate_freshness: false
+    gate_volume: false
+    freshness_sla_hours: 48
+    volume:
+      min_ratio: 0.2
+      max_ratio: 3.0
+    drift_features: [qty_received]
+    psi_warn: 0.15
+    psi_fail: 0.30
+
+  shrink:
+    required_columns:
+      store_id: int64
+      sku: string
+      ts: "datetime64[ns]"
+      units_lost: int64
+      reason: string
+    non_null: [store_id, sku, ts, units_lost]
+    gate_freshness: false
+    gate_volume: false
+    freshness_sla_hours: 24
+    volume:
+      min_ratio: 0.1
+      max_ratio: 4.0
+    drift_features: [units_lost]
+    psi_warn: 0.15
+    psi_fail: 0.35
