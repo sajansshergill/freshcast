@@ -12,8 +12,12 @@ import pandas as pd
 
 try:
     from fastapi import FastAPI, HTTPException, Query
+    from fastapi.responses import HTMLResponse
 except Exception:  # pragma: no cover
     FastAPI = None
+    HTMLResponse = None
+
+from serving.dashboard import build_dashboard_context, render_dashboard_html
 
 DATA_DIR = Path("./data")
 
@@ -31,6 +35,16 @@ if FastAPI is not None:
     @app.get("/health")
     def health():
         return {"status": "ok"}
+
+    @app.get("/dashboard", response_class=HTMLResponse)
+    def dashboard():
+        """Operator dashboard for forecast health and quarantine review."""
+        return render_dashboard_html(build_dashboard_context(DATA_DIR))
+
+    @app.get("/dashboard.json")
+    def dashboard_json():
+        """Machine-readable dashboard context."""
+        return build_dashboard_context(DATA_DIR)
 
     @app.get("/forecast")
     def get_forecast(

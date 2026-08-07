@@ -204,7 +204,29 @@ python -m generator.emit --stores 100 --days 30 --fault schema_drift
 # 6. Query forecasts
 uvicorn serving.api:app --reload
 curl localhost:8000/forecast?store_id=12&sku=BANANA_ORG
+
+# 7. Open the operator dashboard
+open http://localhost:8000/dashboard
+
+# Or run the Streamlit dashboard
+streamlit run streamlit_app.py
 ```
+
+---
+
+## Streamlit Deploy
+
+The repository includes a root `streamlit_app.py`, so Streamlit Cloud can
+auto-detect the app.
+
+1. Push this repo to GitHub.
+2. In Streamlit Cloud, choose **New app**.
+3. Select `sajansshergill/freshcast`.
+4. Set the main file path to `streamlit_app.py`.
+5. Deploy.
+
+The app generates demo feeds in memory, runs the feature/model/gate path, and
+renders the dashboard without needing committed parquet data.
 
 ---
 
@@ -225,7 +247,7 @@ The one-line pitch: *the same demand-forecasting lifecycle Guac runs, built on G
 - [ ] Backfill + replay from Pub/Sub for reprocessing historical windows
 - [ ] Forecast accuracy tracking (WAPE / bias) per store/SKU over time
 - [ ] Auto-tuning the gate's thresholds from trailing false-positive rates
-- [ ] Operator dashboard (quarantine queue + forecast overrides)
+- [x] Operator dashboard (forecast health, quarantine queue, over-ordering risk)
 - [ ] Cost panel: BigQuery bytes scanned + Dask cluster time per run
 
 ---
