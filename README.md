@@ -14,6 +14,30 @@
 ![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC)
 ![Tests](https://img.shields.io/badge/tests-passing-brightgreen)
 
+![FreshCast demo](docs/demo.gif)
+
+## The console
+
+FreshCast's serving layer is an interactive 3D console (`streamlit_app.py`):
+
+- **Live sidebar filters** — date range, categories, SKUs, stores and a
+  minimum-forecast threshold sit on top of the demo-run controls (stores,
+  history days, seed, fault scenario); every chart, table and KPI re-renders
+  instantly.
+- **KPI cards with deltas** — forecast units vs. actual demand, forecast
+  WAPE, stores and SKUs in view, and the gate's quarantine share alongside
+  its flagged share.
+- **Animated charts** — Plotly `animation_frame` views: daily demand by
+  category and a cumulative forecast race by SKU you can play.
+- **3D demand space** — a rotatable `Scatter3d` of every forecast in
+  date × store × units space, and a SKU × date **surface terrain** of
+  forecast units (drag to orbit, scroll to zoom).
+- **The gate, visible** — gate status, per-slice trust scores and the
+  quarantine queue follow the chosen fault scenario; a schema-drift run
+  quarantines its forecast instead of shipping it.
+- **Dark UI** — gradient hero header, glass KPI cards and a custom
+  dark theme (`.streamlit/config.toml` + inline CSS).
+
 ---
 
 ## The problem
@@ -102,6 +126,7 @@ FreshCast is organized around the lifecycle from *Fundamentals of Data Engineeri
 | Data quality | **Great Expectations** + custom drift detection (Isolation Forest) |
 | Forecasting | Baseline (seasonal naive) + **LightGBM** |
 | API | **FastAPI** |
+| Console | **Streamlit + Plotly** (animated + 3D) |
 | LLM interface | **MCP server** (tool-use over forecasts) |
 | IaC | **Terraform** |
 | Containers | **Docker** |

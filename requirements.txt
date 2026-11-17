@@ -18,6 +18,7 @@ fastapi>=0.110
 uvicorn>=0.29
 mcp>=1.0
 streamlit>=1.36
+plotly>=5.24
 
 # GCP (ingest + warehouse)
 google-cloud-pubsub>=2.20
